@@ -1,11 +1,10 @@
 #include "MemoryRiver_formal.hpp"
 #include <filesystem>
-#include <fstream>
 #include <iostream>
 #include <string>
 #include <system_error>
 #include <vector>
-
+#include <cstring>
 
 //每一条：key-value
 template <class Key, class Value>
@@ -13,6 +12,21 @@ struct Entry
 {
     Key k;
     Value v;
+    bool operator < (const Entry<Key, Value> &A) const
+    {
+        if(compare(A) == -1) return 1;
+        return 0;
+    }
+    bool operator > (const Entry<Key, Value> &A) const
+    {
+        if(compare(A) == 1) return 1;
+        return 0;
+    }
+    bool operator == (const Entry<Key, Value> &A) const
+    {
+        if(compare(A) == 0) return 1;
+        return 0;
+    }
     int compare(const Entry<Key, Value> &A) const 
     {
         if(k < A.k) return -1;
@@ -23,6 +37,7 @@ struct Entry
             if(v > A.v) return 1;
             if(v == A.v) return 0;
         }
+        return 0;
     }
 };
 //每一块：一堆entry
@@ -47,7 +62,7 @@ struct Block_dirctory
     int head_site;//这个块的head在head文件中的位置
 };
 
-template <class Key, class Value, int BLOCK_SIZE = 512>
+template <class Key, class Value, int BLOCK_SIZE = 512, int MIN_VALUE = 0>
 class FileRestoration
 {
     private:
@@ -66,13 +81,15 @@ class FileRestoration
             return (int)sizeof(int) + x * (int)sizeof(Block_body<Key, Value>);
         }
         FileRestoration() : head(-1){}
-        FileRestoration(const std::string &headfile_name, const std::string &bodyfile_name)//打开模板类型对应的文件，初始化head和cnt_block dir
+        FileRestoration(const std::string &headfile_name, const std::string &bodyfile_name) : headfile(headfile_name), bodyfile(bodyfile_name)//打开模板类型对应的文件，初始化head和cnt_block dir
         {
-            headfile(headfile_name);
-            bodyfile(bodyfile_name);
+            // headfile(headfile_name);
+            // bodyfile(bodyfile_name);
             std::error_code tmp;
+            bool is_exist = std::filesystem::exists(headfile_name, tmp);//这里必须要在initialize之前！不然一定存在
             headfile.initialise(headfile_name);
-            if(std::filesystem::exists(headfile_name, tmp))
+            bodyfile.initialise(bodyfile_name);
+            if(is_exist)
             {
                 headfile.get_info(head, 1);
             }
@@ -84,7 +101,7 @@ class FileRestoration
             dir.clear();
             int cur = head;//headfile中的编号
             Block_head<Key, Value> curhead;
-            while(curhead != -1)
+            while(cur != -1)
             {
                 headfile.read(curhead, headnumber(cur));
                 if(curhead.cnt_entry)//防止空的block
@@ -130,13 +147,14 @@ class FileRestoration
             }
             return l;
         }
+
         void insert_entry(Entry<Key, Value> cur)
         {
             if(dir.size() >= 1)
             {
                 int dir_index = binary_outsideblock(cur);
                 if(dir_index == dir.size()) dir_index--;
-                Block_head<Key, Value> curhead = dir[dir_index].h;
+                Block_head<Key, Value> &curhead = dir[dir_index].h;
                 Block_body<Key, Value> curbody;
                 bodyfile.read(curbody, bodynumber(curhead.body_site));
 
@@ -148,11 +166,14 @@ class FileRestoration
                 curbody.e[body_index] = cur;
                 curhead.cnt_entry++;
                 curhead.lst = curbody.e[curhead.cnt_entry - 1];
-                bodyfile.update(curbody, bodynumber(curhead.body_site));
-                headfile.update(curhead, headnumber(dir[dir_index].head_site));
                 if(curhead.cnt_entry > BLOCK_SIZE)
                 {
                     split(dir_index, curbody);
+                }
+                else
+                {
+                    bodyfile.update(curbody, bodynumber(curhead.body_site));
+                    headfile.update(curhead, headnumber(dir[dir_index].head_site));
                 }
                 return;
             }
@@ -163,8 +184,81 @@ class FileRestoration
             headfile.write_info(head, 1);
             dir.push_back(Block_dirctory<Key, Value>{curhead, head});
         }
-        void delete_entry();
-        void find_entry();
+
+        void delete_entry(Entry<Key, Value> cur)
+        {
+            int dir_index = binary_outsideblock(cur);
+            if(dir_index == (int)dir.size()) return;
+            Block_head<Key, Value> &curhead = dir[dir_index].h;
+            Block_body<Key, Value> curbody;
+            bodyfile.read(curbody, bodynumber(curhead.body_site));
+            int body_index = binary_insideblock(curhead.cnt_entry, curbody, cur);
+            if(body_index == curhead.cnt_entry) return;
+            if((curbody.e[body_index] == cur) == 0) return;
+            for(int i = body_index;  i < curhead.cnt_entry - 1; i++)
+            {
+                curbody.e[i] = curbody.e[i+1];
+            }
+            curhead.cnt_entry--;
+            if(curhead.cnt_entry == 0)//目前只是从链上删掉，但是块本身没有删（编号目前不会被重复使用）———需不需要改动？***********
+            {
+                if(dir_index == 0)
+                {
+                    head = curhead.nxt;
+                    headfile.write_info(head, 1);
+                }
+                else 
+                {
+                    Block_head<Key, Value> &prev = dir[dir_index - 1].h;
+                    prev.nxt = curhead.nxt;
+                    headfile.update(prev, headnumber(dir[dir_index - 1].head_site));
+                }
+                dir.erase(dir.begin() + dir_index);
+            }
+            else 
+            {
+                curhead.lst = curbody.e[curhead.cnt_entry - 1];
+                bodyfile.update(curbody, bodynumber(curhead.body_site));
+                headfile.update(curhead, headnumber(dir[dir_index].head_site));
+            }
+        }
+
+        void find_entry(Key key)
+        {
+            Entry<Key, Value> cur = {key, MIN_VALUE};
+            int dir_index = binary_outsideblock(cur);
+            if(dir_index == (int)dir.size())
+            {
+                std::cout << "null\n"; return;
+            }
+            bool is_find = 0;
+            for(int i = dir_index; i < (int)dir.size(); i++)
+            {
+                Block_body<Key, Value> curbody;
+                Block_head<Key, Value> curhead = dir[i].h;
+                bodyfile.read(curbody, bodynumber(curhead.body_site));
+                for(int j = 0; j < curhead.cnt_entry; j++)
+                {
+                    if(curbody.e[j] < cur) continue;
+                    if(curbody.e[j].k == cur.k)
+                    {
+                        is_find = 1;
+                        //std::cout << "DEBUGING  "<<j<<std::endl;
+                        std::cout << curbody.e[j].v << " ";
+                    }
+                    else if(curbody.e[j].k > cur.k)
+                    {
+                        if(!is_find)
+                        {
+                            std::cout << "null";
+                        }
+                        std::cout << "\n";
+                        return;
+                    }
+                }
+            }
+            if(is_find) std::cout << "\n";
+        }
     
         int addbody_in_file(Block_body<Key, Value> curbody)
         {
@@ -175,14 +269,14 @@ class FileRestoration
         }
         int addhead_in_file(Block_head<Key, Value> curhead)
         {
-            int index = bodyfile.write(curhead);
+            int index = headfile.write(curhead);
             index -= (int)sizeof(int);
             index /= (int)sizeof(Block_head<Key, Value>);
             return index;
         }
         void split(int dir_index, Block_body<Key, Value, BLOCK_SIZE> curbody)
         {
-            Block_head<Key, Value> newhead, curhead = dir[dir_index].h;
+            Block_head<Key, Value> newhead, &curhead = dir[dir_index].h;
             Block_body<Key, Value, BLOCK_SIZE> newbody;
             Block_dirctory<Key, Value> newdir;
             int prevcnt = curhead.cnt_entry;
@@ -196,33 +290,61 @@ class FileRestoration
             newhead.lst = curhead.lst; curhead.lst = curbody.e[cnt1 - 1];
             newhead.nxt = curhead.nxt; 
             curhead.nxt = addhead_in_file(newhead);
-            bodyfile.update(curbody, bodynumber(curhead.body_site));
+            bodyfile.update(curbody, bodynumber(curhead.body_site));//目前是使用cnt_entry来截断，但是文件中的内容不动，应该不会出问题？*************
             headfile.update(curhead, headnumber(dir[dir_index].head_site));
             dir.insert(dir.begin() + 1 + dir_index, Block_dirctory<Key, Value>{newhead, curhead.nxt});
         }
+};
+
+struct String_key
+{
+    char c[65];
+    String_key()
+    {
+        c[0] = '\0';
+    }
+    String_key(const char* p)
+    {
+        std::strncpy(c,p,64);
+        c[64] = '\0';//非常重要！************************ */
+    }
+    bool operator < (String_key A) const
+    {
+        return (strcmp(c,A.c) < 0);
+    }
+    bool operator == (String_key A) const
+    {
+        return (strcmp(c, A.c) == 0);
+    }
+    bool operator > (String_key A) const
+    {
+        return (strcmp(c, A.c) > 0);
+    }
 };
 
 int main()
 {
     int n;
     std::cin >> n;
-    
+    FileRestoration<String_key, int> f("headfile.txt", "bodyfile.txt");
     while(n--)
     {
-        std::string op,index,value;
+        std::string op,index;
+        int value;
         std::cin >> op >> index;
         if(op == "insert")
         {
             std::cin >> value;
-
-        }
-        else if(op == "find")
-        {
-
+            f.insert_entry(Entry<String_key, int>{String_key(index.c_str()), value});
         }
         else if(op == "delete")
         {
             std::cin >> value;
+            f.delete_entry(Entry<String_key, int> {String_key(index.c_str()), value});
+        }
+        else if(op == "find")
+        {
+            f.find_entry(String_key(index.c_str()));
         }
     }
     return 0;
