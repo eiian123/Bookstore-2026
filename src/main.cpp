@@ -23,8 +23,9 @@ bool deal_with_tokens(const std::string& input, std::vector<std::string>& tokens
         {
             const char* tmp = quotename[j];
             int tmplen = std::strlen(tmp);
-            if(i + tmplen < len && (input.compare(i, tmplen, tmp) == 0) && input[i + tmplen] == '"')
+            if(input.compare(i, tmplen, tmp) == 0)
             {
+                if(i + tmplen >= len || input[i + tmplen] != '"') return 0;
                 cur = tmp;
                 i += tmplen + 1;
                 while(i < len && input[i] != '"')
