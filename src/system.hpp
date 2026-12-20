@@ -69,7 +69,7 @@ bool is_legal_character(char c)
 
 bool is_legal_ASCII(char c)
 {
-    return c >= 0x20 && c <= 0x7E;
+    return c >= 0x21 && c <= 0x7E;
 }
 
 bool valid_userid_password(const std::string& s)

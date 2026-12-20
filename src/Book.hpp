@@ -11,8 +11,8 @@ struct Bookinfo
     Stringc<60> bookname;
     Stringc<60> author;
     Stringc<60> keyword;
-    double price;
-    int storage;
+    double price = 0;
+    int storage = 0;
 
     bool operator < (const Bookinfo& A) const
     {
@@ -61,20 +61,21 @@ class Book
         {
             std::vector<Bookinfo> res;
             bool bo = booklists.find_entry(Stringc<20>(ISBN), res);
+            if(bo == 0) return 0;
             result = res[0];
-            return bo;
+            return 1;
         }
         void add(const char* ISBN, const Bookinfo& info)
         {
             booklists.insert_entry(Entry<Stringc<20>, Bookinfo>{Stringc<20>(ISBN), info});
         }
-        bool modify_booklists_only(const char* ISBN, const Bookinfo& info)//关乎buy和import（仅和数量有关的）
+        void modify_booklists_only(const char* ISBN, const Bookinfo& info)//关乎buy和import（仅和数量有关的）
         {
             booklists.update_entry(Stringc<20>(ISBN), info);
         }
         void modify_elselists_included(const char* ISBN, const Bookinfo& info, const char* new_ISBN, const Bookinfo& new_info)
         {
-            if(ISBN == new_ISBN)
+            if(std::strcmp(ISBN, new_ISBN) == 0)//不能直接ISBN == new_ISBN（因为这样是比较指针）*************
             {
                 booklists.update_entry(ISBN, new_info);
             }
@@ -160,7 +161,7 @@ class Book
                 }
                 if(new_keyword.c[i] == '|')
                 {
-                    keywordlists.delete_entry(Entry<Stringc<60>, Stringc<20>>{Stringc<60>(cur.c_str()), new_ISBN});
+                    keywordlists.insert_entry(Entry<Stringc<60>, Stringc<20>>{Stringc<60>(cur.c_str()), new_ISBN});
                     cur.clear();
                 }
                 else {
@@ -207,7 +208,7 @@ void Book_show(const std::vector<std::string>& in)
     int in_type = judge_info_type(in[1]);
     if(in_type == 0)//ISBN
     {
-        std::string ISBN = in[2].substr(6);
+        std::string ISBN = in[1].substr(6);
         if(ISBN.empty()||!valid_ISBN(ISBN)) fail();
         Bookinfo cur;
         if(books.find_using_ISBN(ISBN.c_str(), cur)==0)
@@ -286,10 +287,11 @@ double Book_buy(const std::vector<std::string>& in)
     if(quantity <= 0) fail();
     Bookinfo info;
     if(!books.find_using_ISBN(in[1].c_str(), info)) fail();
+    if(info.storage < quantity) fail();
     double price = info.price * quantity;
     info.storage -= quantity;
     books.modify_booklists_only(in[1].c_str(), info);
-    std::printf("%f\n", price);
+    std::printf("%.2f\n", price);
     return price;
 }
 
@@ -315,7 +317,7 @@ void Book_modify(const std::vector<std::string>& in)
     Bookinfo info;
     if(!books.find_using_ISBN(cur.book_selected.c, info)) fail();
     Bookinfo prev = info;
-    bool have_type[5];//0 ISBN; 1 name; 2 author; 3 keyword; 4 price
+    bool have_type[5] = {};//0 ISBN; 1 name; 2 author; 3 keyword; 4 price——*********一定要初始化
     Stringc<20> ISBN;
     //Stringc<60> name, author, keyword;
     //double price;
@@ -323,6 +325,7 @@ void Book_modify(const std::vector<std::string>& in)
     for(int i = 1; i < in.size(); i++)
     {
         int in_type = judge_info_type(in[i]);
+        if(in_type < 0) fail();
         if(have_type[in_type]) fail();
         have_type[in_type] = 1;
         if(in_type == 0)
@@ -352,6 +355,7 @@ void Book_modify(const std::vector<std::string>& in)
         {
             std::string cur_keyword = in[i].substr(9);
             if(cur_keyword.empty() || !valid_bookname_author_keyword(cur_keyword)) fail();
+            if(!valid_many_keyword(cur_keyword)) fail();
             info.keyword = Stringc<60>(cur_keyword.c_str());
             continue;
         }
@@ -366,7 +370,10 @@ void Book_modify(const std::vector<std::string>& in)
     }
     if(have_type[0] == 0) ISBN = cur.book_selected; 
     books.modify_elselists_included(cur.book_selected.c, prev, ISBN.c, info);
-    if(have_type[0]) cur.book_selected = ISBN;
+    if(have_type[0])
+    {
+        stack.update_selected(cur.book_selected.c, ISBN.c);
+    }
 }
 
 double Book_import(const std::vector<std::string>& in)

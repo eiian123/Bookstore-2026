@@ -227,7 +227,7 @@ class FileRestoration
 
         bool find_entry(Key key, std::vector<Value>&res)
         {
-            Entry<Key, Value> cur = {key, MIN_VALUE};
+            Entry<Key, Value> cur = {key, Value{}};//因为之后没有传入MIN_VALUE，所以这里会一直是0，之后比较就会出问题*********************
             int dir_index = binary_outsideblock(cur);
             if(dir_index == (int)dir.size())
             {
@@ -311,6 +311,7 @@ class FileRestoration
         void update_entry(const Key& key, const Value &val)
         {
             int site = outside_lower_bound(key);
+            if(site == dir.size()) return;
             Block_body<Key, Value, BLOCK_SIZE> curbody;
             bodyfile.read(curbody, bodynumber(dir[site].h.body_site));
             int cnt = dir[site].h.cnt_entry;
@@ -333,19 +334,19 @@ class FileRestoration
             }
             return tot;
         }
-        bool query_nth(int i, Key& key, Value& value)
+        bool query_nth(int n, Key& key, Value& value)
         {
             for(int i = 0; i < dir.size(); i++)
             {
-                if(i < dir[i].h.cnt_entry)
+                if(n < dir[i].h.cnt_entry)
                 {
                     Block_body<Key, Value, BLOCK_SIZE> curbody;
                     bodyfile.read(curbody, bodynumber(dir[i].h.body_site));
-                    key = curbody.e[i].k;
-                    value = curbody.e[i].v;
+                    key = curbody.e[n].k;
+                    value = curbody.e[n].v;
                     return 1;
                 }
-                i -= dir[i].h.cnt_entry;
+                n -= dir[i].h.cnt_entry;
             }
             return 0;
         }  

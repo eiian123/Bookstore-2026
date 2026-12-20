@@ -56,8 +56,9 @@ class Account
         {
             std::vector<Userinfo> res;
             bool bo = accountlists.find_entry(Stringc<30>(UserID), res);
-            result = res[0];
-            return bo;
+            if(!bo) return 0;
+            result = res[0];//如果不判断bo = 0这里会RE********************************************
+            return 1;
         }
 
         void add_account(const char* UserID, const Userinfo& user)
@@ -130,6 +131,17 @@ class LoginStack
             }
             return 0;
         }
+        void update_selected(const char* prev_ISBN, const char* new_ISBN)
+        {
+            Stringc<20> prev_id(prev_ISBN);
+            for(int i = 0; i < st.size(); i++)
+            {
+                if(st[i].is_selected && st[i].book_selected == prev_id)
+                {
+                    st[i].book_selected.init(new_ISBN);
+                }
+            }
+        }
 };
 
 extern Account accounts;
@@ -161,14 +173,15 @@ void account_logout(const std::vector<std::string>& in)//这里也必须要传�
 
 void account_register(const std::vector<std::string>& in)
 {
-    if(in.size() < 4) fail();//需要注意的——空格也是ASCII字符(所以username可能包含空格)****************************
+    //if(in.size() < 4) fail();//需要注意的——空格也是ASCII字符(所以username可能包含空格)****************************——不对，不能有空格
+    if(in.size() != 4) fail();
     if(!valid_userid_password(in[1]) || !valid_userid_password(in[2])) fail();
-    std::string username;
-    for(int i = 3; i < in.size(); i++)
-    {
-        if(i != 3) username += " ";
-        username += in[i];
-    }
+    std::string username = in[3];
+    // for(int i = 3; i < in.size(); i++)
+    // {
+    //     if(i != 3) username += " ";
+    //     username += in[i];
+    // }
     if(!valid_username(username)) fail();
     //if(!valid_username(in[3])) fail();
     if(accounts.is_exist(in[1].c_str())) fail();
@@ -177,7 +190,7 @@ void account_register(const std::vector<std::string>& in)
 
 void account_password_change(const std::vector<std::string>& in)
 {
-    if(in.size() != 4 || in.size() != 3) fail();
+    if(in.size() != 4 && in.size() != 3) fail();
     if(!valid_userid_password(in[1]) || !valid_userid_password(in.back())) fail();
     Userinfo cur;
     if(accounts.find(in[1].c_str(), cur) == 0) fail();
@@ -191,19 +204,20 @@ void account_password_change(const std::vector<std::string>& in)
 
 void account_add(const std::vector<std::string>& in)
 {
-    if(in.size() < 5) fail();
+    //if(in.size() < 5) fail();
+    if(in.size() != 5) fail();
     if(!valid_userid_password(in[1]) || !valid_userid_password(in[2])) fail();
     if(in[3].size() != 1) fail();
     int cur_priv = in[3][0] - '0';
     if(cur_priv != 1 && cur_priv != 3 && cur_priv != 7) fail();
     if(cur_priv >= stack.top_privilege()) fail();
 
-    std::string username;
-    for(int i = 4; i < in.size(); i++)
-    {
-        if(i != 4) username += " ";
-        username += in[i];
-    }
+    std::string username = in[4];
+    // for(int i = 4; i < in.size(); i++)
+    // {
+    //     if(i != 4) username += " ";
+    //     username += in[i];
+    // }
     if(!valid_username(username)) fail();
     if(accounts.is_exist(in[1].c_str())) fail();
 
