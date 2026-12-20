@@ -34,6 +34,7 @@ bool deal_with_tokens(const std::string& input, std::vector<std::string>& tokens
                 }
                 if(i >= len) return 0;
                 i++;
+                if(i < len && input[i] != ' ') return 0;
                 is_quote = 1;
                 break;
             }

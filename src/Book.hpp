@@ -127,7 +127,7 @@ class Book
             if(prev_keyword.c[0] != '\0')
             {
                 std::string cur;
-                for(int i = 0; i < 60; i++)
+                for(int i = 0; i <= 60; i++)
                 {
                     if(prev_keyword.c[i] == '\0')
                     {
@@ -149,7 +149,7 @@ class Book
             }
             if(new_keyword.c[0] == '\0') return;
             std::string cur;
-            for(int i = 0; i < 60;i ++)
+            for(int i = 0; i <= 60;i ++)
             {
                 if(new_keyword.c[i] == '\0')
                 {
