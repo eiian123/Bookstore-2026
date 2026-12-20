@@ -175,8 +175,8 @@ bool valid_price_totalcost(const std::string& s)
         if(dot_count) postdot_count++;
         if(postdot_count >= 3) return 0;
     }
-    if(postdot_count>=3) return 0;
-    return 1;
+    if(dot_count && postdot_count == 0) return 0;
+    return digit_count > 0;
 }
 
 double trans_to_double(const std::string& s)

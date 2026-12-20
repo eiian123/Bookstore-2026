@@ -393,6 +393,7 @@ double Book_import(const std::vector<std::string>& in)
     if(totalcost <= 0) fail();
     Bookinfo info;
     if(!books.find_using_ISBN(cur.book_selected.c, info)) fail();
+    if(quantity > 2147483647 - info.storage) fail();
     info.storage += quantity;
     books.modify_booklists_only(cur.book_selected.c, info);
     return totalcost;
