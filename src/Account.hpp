@@ -194,10 +194,13 @@ void account_password_change(const std::vector<std::string>& in)
     if(!valid_userid_password(in[1]) || !valid_userid_password(in.back())) fail();
     Userinfo cur;
     if(accounts.find(in[1].c_str(), cur) == 0) fail();
-    if(stack.top_privilege() != 7)
+    if(in.size() == 4)
     {
-        if(in.size() == 3) fail();
         if(std::strcmp(cur.password.c, in[2].c_str()) != 0) fail();
+    }
+    else
+    {
+        if(stack.top_privilege() != 7) fail();
     }
     accounts.change_password(in[1].c_str(), in.back().c_str());
 }

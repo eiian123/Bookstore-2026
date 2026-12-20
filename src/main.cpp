@@ -156,8 +156,11 @@ bool deal_op(const std::vector<std::string>& tokens)
 int main()
 {
     std::string input;
+    //int tmp = 0;
     while(std::getline(std::cin, input))
     {
+        //tmp++;
+        //if(tmp == 10) std::cout << "DEBUGING HERE!" << std::endl;
         std::vector<std::string> tokens;
         if(!deal_with_tokens(input, tokens))
         {
