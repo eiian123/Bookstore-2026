@@ -195,6 +195,11 @@ void Book_show(const std::vector<std::string>& in)
     if(in.size() == 1)
     {
         int cnt_book = books.count();
+        if(cnt_book == 0)
+        {
+            std::printf("\n");
+            return;
+        }
         for(int i = 0; i < cnt_book; i++)
         {
             Stringc<20> cur_ISBN;

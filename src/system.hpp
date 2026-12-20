@@ -160,11 +160,22 @@ int trans_to_int(const std::string& s)
 bool valid_price_totalcost(const std::string& s)
 {
     if(s.size() > 13) return 0;
+    int dot_count = 0, digit_count = 0, postdot_count = 0;
     for(int i = 0; i < s.size(); i++)
     {
-        if(s[i] == '.') continue;
+        if(s[i] == '.')
+        {
+            if(digit_count == 0) return 0;
+            dot_count++;
+            if(dot_count >= 2) return 0;
+            continue;
+        }
         if(!is_legal_digit(s[i])) return 0;
+        digit_count++;
+        if(dot_count) postdot_count++;
+        if(postdot_count >= 3) return 0;
     }
+    if(postdot_count>=3) return 0;
     return 1;
 }
 
