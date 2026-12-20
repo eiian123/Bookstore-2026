@@ -225,13 +225,14 @@ class FileRestoration
             }
         }
 
-        void find_entry(Key key)
+        bool find_entry(Key key, std::vector<Value>&res)
         {
             Entry<Key, Value> cur = {key, MIN_VALUE};
             int dir_index = binary_outsideblock(cur);
             if(dir_index == (int)dir.size())
             {
-                std::cout << "null\n"; return;
+                //std::cout << "null\n"; return;
+                return 0;
             }
             bool is_find = 0;
             for(int i = dir_index; i < (int)dir.size(); i++)
@@ -245,23 +246,135 @@ class FileRestoration
                     if(curbody.e[j].k == cur.k)
                     {
                         is_find = 1;
+                        res.push_back(curbody.e[j].v);
                         //std::cout << "DEBUGING  "<<j<<std::endl;
-                        std::cout << curbody.e[j].v << " ";
+                        //std::cout << curbody.e[j].v << " ";
                     }
                     else if(curbody.e[j].k > cur.k)
                     {
                         if(!is_find)
                         {
-                            std::cout << "null";
+                            return 0;
+                            //std::cout << "null";
                         }
-                        std::cout << "\n";
-                        return;
+                        //std::cout << "\n";
+                        return 1;
                     }
                 }
             }
-            if(is_find) std::cout << "\n";
+            return is_find;
+            //if(is_find) std::cout << "\n";
         }
+
+        // bool find_entry(Key key,  Value &res)
+        // {
+        //     Entry<Key, Value> cur = {key, MIN_VALUE};
+        //     int dir_index = binary_outsideblock(cur);
+        //     if(dir_index == (int)dir.size())
+        //     {
+        //         //std::cout << "null\n"; return;
+        //         return 0;
+        //     }
+        //     bool is_find = 0;
+        //     for(int i = dir_index; i < (int)dir.size(); i++)
+        //     {
+        //         Block_body<Key, Value> curbody;
+        //         Block_head<Key, Value> curhead = dir[i].h;
+        //         bodyfile.read(curbody, bodynumber(curhead.body_site));
+        //         for(int j = 0; j < curhead.cnt_entry; j++)
+        //         {
+        //             if(curbody.e[j] < cur) continue;
+        //             if(curbody.e[j].k == cur.k)
+        //             {
+        //                 is_find = 1;
+        //                 res = curbody.e[j].v;
+        //                 return 1;
+        //                 //std::cout << "DEBUGING  "<<j<<std::endl;
+        //                 //std::cout << curbody.e[j].v << " ";
+        //             }
+        //             else if(curbody.e[j].k > cur.k)
+        //             {
+        //                 if(!is_find)
+        //                 {
+        //                     return 0;
+        //                     //std::cout << "null";
+        //                 }
+        //                 //std::cout << "\n";
+        //                 return 1;
+        //             }
+        //         }
+        //     }
+        //     return is_find;
+        //     //if(is_find) std::cout << "\n";
+        // }
+
+        void update_entry(const Key& key, const Value &val)
+        {
+            int site = outside_lower_bound(key);
+            Block_body<Key, Value, BLOCK_SIZE> curbody;
+            bodyfile.read(curbody, bodynumber(dir[site].h.body_site));
+            int cnt = dir[site].h.cnt_entry;
+            int in_site = inside_lower_bound(key, curbody, cnt);
+            curbody.e[in_site].v = val;
+            bodyfile.update(curbody, bodynumber(dir[site].h.body_site));
+            if(in_site == cnt - 1)
+            {
+                dir[site].h.lst = curbody.e[in_site];
+                headfile.update(dir[site].h, headnumber(dir[site].head_site));
+            }
+        }
+
+        int count()
+        {
+            int tot = 0;
+            for(int i = 0; i < dir.size(); i++)
+            {
+                tot += dir[i].h.cnt_entry;
+            }
+            return tot;
+        }
+        bool query_nth(int i, Key& key, Value& value)
+        {
+            for(int i = 0; i < dir.size(); i++)
+            {
+                if(i < dir[i].h.cnt_entry)
+                {
+                    Block_body<Key, Value, BLOCK_SIZE> curbody;
+                    bodyfile.read(curbody, bodynumber(dir[i].h.body_site));
+                    key = curbody.e[i].k;
+                    value = curbody.e[i].v;
+                    return 1;
+                }
+                i -= dir[i].h.cnt_entry;
+            }
+            return 0;
+        }  
     
+
+        int outside_lower_bound(const Key& key) const{//块外第一个key>=参数key的
+            int l = 0, r = dir.size();
+            while(l < r)
+            {
+                int mid = (l + r)/2;
+                if(dir[mid].h.lst.k < key)
+                {
+                    l = mid + 1;
+                }
+                else r = mid;
+            }
+            return l;
+        }
+        int inside_lower_bound(const Key& key, const Block_body<Key, Value>& curbody, int cnt)const{
+            int l = 0, r = cnt;
+            while(l < r)
+            {
+                int mid = (l + r)/2;
+                if(curbody.e[mid].k < key) l = mid + 1;
+                else r = mid;
+            }
+            return l;
+        }
+
         int addbody_in_file(Block_body<Key, Value> curbody)
         {
             int index = bodyfile.write(curbody);

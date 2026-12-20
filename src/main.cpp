@@ -1,10 +1,180 @@
-#include "MemoryRiver_formal.hpp"
-#include "FileRestoration.hpp"
 #include "Account.hpp"
+#include "Book.hpp"
+#include "Log.hpp"
+#include "system.hpp"
+#include <string>
 
+Account accounts;
+LoginStack stack;
+Book books;
+finance_FileRestoration finances;
 
+const char* quotename[3] = {"-name=", "-author=", "-keyword="};
+bool deal_with_tokens(const std::string& input, std::vector<std::string>& tokens)
+{
+    int len = input.size();
+    for(int i = 0; i < len; i++)
+    {
+        while(i < len && input[i] == ' ') i++;
+        if(i >= len) break;
+        std::string cur;
+        bool is_quote = 0;
+        for(int j = 0; j <= 2; j++)
+        {
+            const char* tmp = quotename[j];
+            int tmplen = std::strlen(tmp);
+            if(i + tmplen < len && input.compare(i, tmplen, tmp) && input[i + tmplen] == '"')
+            {
+                cur = tmp;
+                i += tmplen + 1;
+                while(i < len && input[i] != '"')
+                {
+                    cur += input[i];
+                    i++;
+                }
+                if(i >= len) return 0;
+                i++;
+                is_quote = 1;
+                break;
+            }
+        }
+        if(!is_quote)
+        {
+            while(i < len && input[i] != ' ')
+            {
+                cur += input[i];
+                i++;
+            }
+        }
+        tokens.push_back(cur);
+    }
+    return 1;
+}
+
+int required_privilege(const std::vector<std::string>& in)
+{
+    if(in[0] == "quit" || in[0] == "exit" || in[0] == "su" || in[0] == "register") return 0;
+    if(in[0] == "logout" || in[0] == "passwd") return 1;
+    if(in[0] == "show")
+    {
+        if(in.size() >= 2 && in[1] == "finance") return 7;
+        return 1;
+    }
+    if(in[0] == "buy") return 1;
+    if(in[0] == "useradd" || in[0] == "select" || in[0] == "modify" || in[0] == "import") return 3;
+    if(in[0] == "delete" || in[0] == "report" || in[0] == "log") return 7;
+    return -1;
+}
+
+bool deal_op(const std::vector<std::string>& tokens)
+{
+    int privilege = required_privilege(tokens);
+    if(stack.top_privilege() < privilege) fail();
+    if(tokens[0] == "quit" || tokens[0] == "exit")
+    {
+        if(tokens.size() == 1) return 0;
+        fail();
+    }
+    if(tokens[0] == "su")
+    {
+        account_su(tokens);
+        return 1;
+    }
+    if(tokens[0] == "logout")
+    {
+        account_logout(tokens);
+        return 1;
+    }
+    if(tokens[0] == "register")
+    {
+        account_register(tokens);
+        return 1;
+    }
+    if(tokens[0] == "passwd")
+    {
+        account_password_change(tokens);
+        return 1;
+    }
+    if(tokens[0] == "useradd")
+    {
+        account_add(tokens);
+        return 1;
+    }
+    if(tokens[0] == "delete")
+    {
+        account_delete(tokens);
+        return 1;
+    }
+    if(tokens[0] == "show")
+    {
+        if(tokens.size() >= 2 && tokens[1] == "finance")
+        {
+            Finance_show(tokens);
+            return 1;
+        }
+        Book_show(tokens);
+        return 1;
+    }
+    if(tokens[0] == "buy")
+    {
+        double totalcost = Book_buy(tokens);
+        finances.insert_finance(totalcost, 0);
+        return 1;
+    }
+    if(tokens[0] == "select")
+    {
+        Book_select(tokens);
+        return 1;
+    }
+    if(tokens[0] == "modify")
+    {
+        Book_modify(tokens);
+        return 1;
+    }
+    if(tokens[0] == "import")
+    {
+        double totalcost = Book_import(tokens);
+        finances.insert_finance(0, totalcost);
+        return 1;
+    }
+    if(tokens[0] == "report")
+    {
+
+        return 1;
+    }
+    if(tokens[0] == "log")
+    {
+
+        return 1;
+    }
+    fail();
+    return 1;
+}
 
 int main()
 {
+    std::string input;
+    while(std::getline(std::cin, input))
+    {
+        std::vector<std::string> tokens;
+        if(!deal_with_tokens(input, tokens))
+        {
+            std::printf("Invalid\n"); continue;
+        }
+        if(tokens.empty()) continue;
+        try
+        {
+            if(!deal_op(tokens))
+            {
+                break;
+            }
+        }
+        catch(sign_fail)
+        {
+            std::printf("Invalid\n");
+            continue;
+        }
+    }
+
     return 0;
 }
