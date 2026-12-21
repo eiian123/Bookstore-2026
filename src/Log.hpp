@@ -33,7 +33,7 @@ class finance_FileRestoration
 
         bool sum_finance(int n, double& tot_income, double& tot_outcome)
         {
-            std::abort();
+            //std::abort();————没被RE掉，说明和Log无关****************************8
             int cnt = 0;
             financefile.get_info(cnt, 1);
             if(cnt < n) return 0;
@@ -61,6 +61,7 @@ extern finance_FileRestoration finances;
 
 void Finance_show(const std::vector<std::string>& in)
 {
+    std::abort();
     if(in.size() != 2 && in.size() != 3) fail();
     int cnt = finances.get_tot_cnt();
     if(in.size() == 3)
