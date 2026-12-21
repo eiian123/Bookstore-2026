@@ -3,6 +3,7 @@
 #include "Log.hpp"
 #include "system.hpp"
 #include <string>
+#include <assert.h>
 
 Account accounts;
 LoginStack stack;
@@ -94,11 +95,13 @@ bool deal_op(const std::vector<std::string>& tokens)
     }
     if(tokens[0] == "passwd")
     {
+        exit(1);
         account_password_change(tokens);
         return 1;
     }
     if(tokens[0] == "useradd")
     {
+        exit(2);
         account_add(tokens);
         return 1;
     }

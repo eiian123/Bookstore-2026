@@ -152,7 +152,7 @@ int trans_to_int(const std::string& s)
     {   
         if(!is_legal_digit(s[i])) return -1;
         sum *= 1ll*10;
-        sum += s[i] - '0';
+        sum += 1ll * s[i] - '0';
     }
     if(sum > 2147483647) fail();
     return sum;
