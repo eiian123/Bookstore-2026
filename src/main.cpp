@@ -112,7 +112,7 @@ bool deal_op(const std::vector<std::string>& tokens)
     }
     if(tokens[0] == "show")
     {
-        if(tokens.size() >= 2 && tokens[1] == "finance")
+        if(tokens.size() >= 2 && tokens[1] == "finance")//无关
         {
             Finance_show(tokens);
             return 1;
@@ -120,7 +120,7 @@ bool deal_op(const std::vector<std::string>& tokens)
         Book_show(tokens);
         return 1;
     }
-    if(tokens[0] == "buy")
+    if(tokens[0] == "buy")//无关
     {
         double totalcost = Book_buy(tokens);
         finances.insert_finance(totalcost, 0);
@@ -136,7 +136,7 @@ bool deal_op(const std::vector<std::string>& tokens)
         Book_modify(tokens);
         return 1;
     }
-    if(tokens[0] == "import")
+    if(tokens[0] == "import")//无关
     {
         double totalcost = Book_import(tokens);
         finances.insert_finance(0, totalcost);

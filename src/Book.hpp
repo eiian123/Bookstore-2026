@@ -316,6 +316,7 @@ void Book_select(const std::vector<std::string>& in)
 
 void Book_modify(const std::vector<std::string>& in)
 {
+    std::abort();
     if(in.size() < 2) fail();
     stackaccount& cur = stack.current_account();
     if(!cur.is_selected) fail();

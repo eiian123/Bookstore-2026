@@ -61,7 +61,7 @@ extern finance_FileRestoration finances;
 
 void Finance_show(const std::vector<std::string>& in)
 {
-    std::abort();
+    //std::abort();——也无关
     if(in.size() != 2 && in.size() != 3) fail();
     int cnt = finances.get_tot_cnt();
     if(in.size() == 3)
