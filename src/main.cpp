@@ -95,7 +95,7 @@ bool deal_op(const std::vector<std::string>& tokens)
     }
     if(tokens[0] == "passwd")
     {
-        exit(1);
+        //exit(1);
         account_password_change(tokens);
         return 1;
     }
