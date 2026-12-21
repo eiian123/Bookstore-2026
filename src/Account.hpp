@@ -193,7 +193,7 @@ void account_register(const std::vector<std::string>& in)
 
 void account_password_change(const std::vector<std::string>& in)
 {
-    std::abort();
+    //std::abort();
     if(in.size() != 4 && in.size() != 3) fail();
     if(!valid_userid_password(in[1]) || !valid_userid_password(in.back())) fail();
     Userinfo cur;
