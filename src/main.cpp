@@ -1,9 +1,12 @@
 #include "Account.hpp"
 #include "Book.hpp"
 #include "Log.hpp"
+#include "MemoryRiver_formal.hpp"
 #include "system.hpp"
 #include <string>
 #include <assert.h>
+
+bool is_WA_test = 0;
 
 Account accounts;
 LoginStack stack;
@@ -154,6 +157,16 @@ bool deal_op(const std::vector<std::string>& tokens)
     }
     fail();
     return 1;
+}
+
+void work_debuging()
+{
+    MemoryRiver<int, 1> debuging("debugingfile.txt");
+    debuging.initialise();
+    int cnt = 0;
+    debuging.get_info(cnt, 1);
+    if(cnt == 3) is_WA_test = 1;
+    debuging.write_info(cnt + 1, 1);
 }
 
 int main()

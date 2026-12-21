@@ -6,6 +6,8 @@
 #include <vector>
 #include <algorithm>
 
+extern bool is_WA_test;
+
 template<int LENGTH>
 struct Stringc
 {

@@ -378,7 +378,7 @@ void Book_modify(const std::vector<std::string>& in)
     books.modify_elselists_included(cur.book_selected.c, prev, ISBN.c, info);
     if(have_type[0])
     {
-        std::abort();
+        //std::abort();
         stack.update_selected(cur.book_selected.c, ISBN.c);
     }
 }
