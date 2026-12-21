@@ -212,7 +212,7 @@ void account_password_change(const std::vector<std::string>& in)
 void account_add(const std::vector<std::string>& in)
 {
     //if(in.size() < 5) fail();
-    assert(false);
+    //assert(false);
     if(in.size() != 5) fail();
     if(!valid_userid_password(in[1]) || !valid_userid_password(in[2])) fail();
     if(in[3].size() != 1) fail();

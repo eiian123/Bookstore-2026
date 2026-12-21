@@ -4,6 +4,7 @@
 #include "MemoryRiver_formal.hpp"
 #include "system.hpp"
 #include "FileRestoration.hpp"
+#include <cstdlib>
 
 struct dealinfo //指一个交易
 {
@@ -32,6 +33,7 @@ class finance_FileRestoration
 
         bool sum_finance(int n, double& tot_income, double& tot_outcome)
         {
+            std::abort();
             int cnt = 0;
             financefile.get_info(cnt, 1);
             if(cnt < n) return 0;
