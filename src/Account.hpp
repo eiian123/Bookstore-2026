@@ -4,6 +4,8 @@
 #include "FileRestoration.hpp"
 #include "system.hpp"
 #include <vector>
+#include <cstdlib>
+#include <assert.h>
 
 struct Userinfo
 {
@@ -168,6 +170,7 @@ void account_logout(const std::vector<std::string>& in)//这里也必须要传�
 {
     if(in.size() != 1) fail();
     if(stack.empty()) fail();
+    if(stack.top_privilege() < 1) fail();
     stack.pop();
 }
 
@@ -190,6 +193,7 @@ void account_register(const std::vector<std::string>& in)
 
 void account_password_change(const std::vector<std::string>& in)
 {
+    std::abort();
     if(in.size() != 4 && in.size() != 3) fail();
     if(!valid_userid_password(in[1]) || !valid_userid_password(in.back())) fail();
     Userinfo cur;
@@ -208,6 +212,7 @@ void account_password_change(const std::vector<std::string>& in)
 void account_add(const std::vector<std::string>& in)
 {
     //if(in.size() < 5) fail();
+    assert(false);
     if(in.size() != 5) fail();
     if(!valid_userid_password(in[1]) || !valid_userid_password(in[2])) fail();
     if(in[3].size() != 1) fail();
