@@ -74,10 +74,6 @@ int required_privilege(const std::vector<std::string>& in)
 
 bool deal_op(const std::vector<std::string>& tokens)
 {
-    if(is_WA_test)
-    {
-        std::abort();
-    }
     int privilege = required_privilege(tokens);
     if(stack.top_privilege() < privilege) fail();
     if(tokens[0] == "quit" || tokens[0] == "exit")
