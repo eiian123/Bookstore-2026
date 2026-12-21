@@ -147,6 +147,7 @@ bool valid_many_keyword(const std::string& s)
 int trans_to_int(const std::string& s)
 {
     if(s.size() > 10) return -1;
+    if(s.size() > 1 && s[0] == '0') return -1;//前导零判断***************
     long long sum = 0;
     for(int i = 0; i < s.size(); i++)
     {   
@@ -161,6 +162,7 @@ int trans_to_int(const std::string& s)
 bool valid_price_totalcost(const std::string& s)
 {
     if(s.size() > 13) return 0;
+    if(s.size() >= 2 && (s[0] == '0' &&(s[1] != '.'))) return 0;
     int dot_count = 0, digit_count = 0, postdot_count = 0;
     for(int i = 0; i < s.size(); i++)
     {

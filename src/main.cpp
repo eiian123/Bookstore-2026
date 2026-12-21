@@ -101,7 +101,7 @@ bool deal_op(const std::vector<std::string>& tokens)
     }
     if(tokens[0] == "useradd")
     {
-        exit(2);
+        //exit(2);
         account_add(tokens);
         return 1;
     }
