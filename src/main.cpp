@@ -72,6 +72,14 @@ int required_privilege(const std::vector<std::string>& in)
     return -1;
 }
 
+inline void judge()
+{
+    if(is_WA_test)
+    {
+        std::abort();
+    }
+}
+
 bool deal_op(const std::vector<std::string>& tokens)
 {
     int privilege = required_privilege(tokens);
@@ -115,6 +123,7 @@ bool deal_op(const std::vector<std::string>& tokens)
     }
     if(tokens[0] == "show")
     {
+        judge();
         if(tokens.size() >= 2 && tokens[1] == "finance")//无关
         {
             Finance_show(tokens);
