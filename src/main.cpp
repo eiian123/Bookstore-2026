@@ -76,7 +76,7 @@ bool deal_op(const std::vector<std::string>& tokens)
 {
     int privilege = required_privilege(tokens);
     if(stack.top_privilege() < privilege) fail();
-    if(tokens[0] == "quit" || tokens[0] == "exit")
+    if(tokens[0] == "quit" || tokens[0] == "exit" || tokens[0] == "EOF")
     {
         if(tokens.size() == 1) return 0;
         fail();

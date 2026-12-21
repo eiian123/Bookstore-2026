@@ -191,12 +191,12 @@ void account_register(const std::vector<std::string>& in)
     accounts.add_account(in[1].c_str(), Userinfo{1, Stringc<30>(username), Stringc<30>(in[2])});
 }
 
-void account_password_change(const std::vector<std::string>& in)
+void account_password_change(const std::vector<std::string>& in)//*********NO
 {
-    if(is_WA_test)
-    {
-        std::abort();
-    }
+    // if(is_WA_test)
+    // {
+    //     std::abort();
+    // }
     //std::abort();
     if(in.size() != 4 && in.size() != 3) fail();
     if(!valid_userid_password(in[1]) || !valid_userid_password(in.back())) fail();
