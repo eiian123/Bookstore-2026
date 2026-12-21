@@ -178,6 +178,7 @@ int main()
 {
     std::string input;
     //int tmp = 0;
+    work_debuging();
     while(std::getline(std::cin, input))
     {
         //tmp++;
