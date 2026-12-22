@@ -112,8 +112,7 @@ bool valid_bookname_author_keyword(const std::string& s)
     if(s.size() > 60) return 0;
     for(int i = 0; i < s.size(); i++)
     {
-        if(!is_legal_ASCII(s[i])) return 0;
-        //if(s[i] < 0x20 || s[i] > 0x7E || s[i] == '"') return 0;
+        if(s[i] < 0x20 || s[i] > 0x7E) return 0;
         if(s[i] == '"') return 0;
     }
     return 1;
