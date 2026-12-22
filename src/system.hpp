@@ -36,7 +36,7 @@ struct Stringc
     }
 
     bool operator < (const Stringc& A) const 
-    { 
+    {
         return (std::strcmp(c, A.c) < 0);
     }
     bool operator > (const Stringc& A) const 

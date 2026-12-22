@@ -23,25 +23,29 @@ bool deal_with_tokens(const std::string& input, std::vector<std::string>& tokens
         if(i >= len) break;
         std::string cur;
         bool is_quote = 0;
-        for(int j = 0; j <= 2; j++)
+        bool allow_quote = !tokens.empty() && (tokens[0] == "show" || tokens[0] == "modify");
+        if(allow_quote)
         {
-            const char* tmp = quotename[j];
-            int tmplen = std::strlen(tmp);
-            if(input.compare(i, tmplen, tmp) == 0)
+            for(int j = 0; j <= 2; j++)
             {
-                if(i + tmplen >= len || input[i + tmplen] != '"') return 0;
-                cur = tmp;
-                i += tmplen + 1;
-                while(i < len && input[i] != '"')
+                const char* tmp = quotename[j];
+                int tmplen = std::strlen(tmp);
+                if(input.compare(i, tmplen, tmp) == 0)
                 {
-                    cur += input[i];
+                    if(i + tmplen >= len || input[i + tmplen] != '"') return 0;
+                    cur = tmp;
+                    i += tmplen + 1;
+                    while(i < len && input[i] != '"')
+                    {
+                        cur += input[i];
+                        i++;
+                    }
+                    if(i >= len) return 0;
                     i++;
+                    if(i < len && input[i] != ' ') return 0;
+                    is_quote = 1;
+                    break;
                 }
-                if(i >= len) return 0;
-                i++;
-                if(i < len && input[i] != ' ') return 0;
-                is_quote = 1;
-                break;
             }
         }
         if(!is_quote)
@@ -123,13 +127,13 @@ bool deal_op(const std::vector<std::string>& tokens)
     }
     if(tokens[0] == "show")
     {
-        judge();
+        //judge();
         if(tokens.size() >= 2 && tokens[1] == "finance")//无关
         {
             Finance_show(tokens);
             return 1;
         }
-        Book_show(tokens);
+        Book_show(tokens);//有关————————————————————————————————————————————
         return 1;
     }
     if(tokens[0] == "buy")//无关
@@ -140,6 +144,7 @@ bool deal_op(const std::vector<std::string>& tokens)
     }
     if(tokens[0] == "select")
     {
+        //judge();
         Book_select(tokens);
         return 1;
     }
