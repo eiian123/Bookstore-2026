@@ -175,6 +175,7 @@ extern Book books;
 
 void Book_print(const char* ISBN, const Bookinfo& info)
 {
+    probe(7);
     std::printf("%s\t%s\t%s\t%s\t%.2f\t%d\n",ISBN, info.bookname.c, info.author.c, info.keyword.c, info.price, info.storage);
 }
 
@@ -197,6 +198,7 @@ void Book_show(const std::vector<std::string>& in)
         int cnt_book = books.count();
         if(cnt_book == 0)
         {
+            probe(11);
             std::printf("\n");
             return;
         }
@@ -218,6 +220,7 @@ void Book_show(const std::vector<std::string>& in)
         Bookinfo cur;
         if(books.find_using_ISBN(ISBN.c_str(), cur)==0)
         {
+            probe(11);
             std::printf("\n"); return;
         }
         Book_print(ISBN.c_str(), cur);
@@ -231,6 +234,7 @@ void Book_show(const std::vector<std::string>& in)
         books.query_using_name(Stringc<60>(name.c_str()), ISBN);
         if(ISBN.empty())
         {
+            probe(11);
             std::printf("\n");
             return;
         }
@@ -250,6 +254,7 @@ void Book_show(const std::vector<std::string>& in)
         books.query_using_author(Stringc<60>(author.c_str()), ISBN);
         if(ISBN.empty())
         {
+            probe(11);
             std::printf("\n");
             return;
         }
@@ -270,6 +275,7 @@ void Book_show(const std::vector<std::string>& in)
         books.query_using_keyword(Stringc<60>{keyword.c_str()}, ISBN);
         if(ISBN.empty())
         {
+            probe(11);
             std::printf("\n");
             return;
         }

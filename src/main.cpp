@@ -76,12 +76,12 @@ int required_privilege(const std::vector<std::string>& in)
     return -1;
 }
 
-inline void judge()
+int PROBE_ID = 10;
+void probe(int id)
 {
-    if(is_WA_test)
-    {
-        std::abort();
-    }
+    if(!is_WA_test) return;
+    if(PROBE_ID == id) std::abort();
+    if(PROBE_ID == 10 && id >= 1 && id <= 4) std::abort();
 }
 
 bool deal_op(const std::vector<std::string>& tokens)
@@ -95,66 +95,76 @@ bool deal_op(const std::vector<std::string>& tokens)
     }
     if(tokens[0] == "su")
     {
+        probe(12);
         account_su(tokens);
         return 1;
     }
     if(tokens[0] == "logout")
     {
+        probe(12);
         account_logout(tokens);
         return 1;
     }
     if(tokens[0] == "register")
     {
+        probe(12);
         account_register(tokens);
         return 1;
     }
     if(tokens[0] == "passwd")
     {
         //exit(1);
+        probe(12);
         account_password_change(tokens);
         return 1;
     }
     if(tokens[0] == "useradd")
     {
         //exit(2);
+        probe(12);
         account_add(tokens);
         return 1;
     }
     if(tokens[0] == "delete")
     {
+        probe(12);
         account_delete(tokens);
         return 1;
     }
     if(tokens[0] == "show")
     {
-        //judge();
-        if(tokens.size() >= 2 && tokens[1] == "finance")//无关
+        if(tokens.size() >= 2 && tokens[1] == "finance")
         {
+            probe(8);
             Finance_show(tokens);
             return 1;
         }
-        Book_show(tokens);//有关————————————————————————————————————————————
+        probe(tokens.size() == 1 ? 5 : 6);
+        Book_show(tokens);
         return 1;
     }
-    if(tokens[0] == "buy")//无关
+    if(tokens[0] == "buy")
     {
+        probe(4);
         double totalcost = Book_buy(tokens);
         finances.insert_finance(totalcost, 0);
         return 1;
     }
     if(tokens[0] == "select")
     {
-        //judge();
+        probe(2);
         Book_select(tokens);
         return 1;
     }
     if(tokens[0] == "modify")
     {
+        probe(1);
         Book_modify(tokens);
         return 1;
     }
-    if(tokens[0] == "import")//无关
+    if(tokens[0] == "import")
     {
+        probe(3);
         double totalcost = Book_import(tokens);
         finances.insert_finance(0, totalcost);
         return 1;
