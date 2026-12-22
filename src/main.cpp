@@ -76,7 +76,7 @@ int required_privilege(const std::vector<std::string>& in)
     return -1;
 }
 
-int PROBE_ID = 10;
+int PROBE_ID = 1;
 void probe(int id)
 {
     if(!is_WA_test) return;
