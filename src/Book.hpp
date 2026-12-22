@@ -191,7 +191,11 @@ int judge_info_type(const std::string& s)
 
 void Book_show(const std::vector<std::string>& in)
 {
-    if(in.size() > 2) fail();
+    if(in.size() > 2) 
+    {
+        if(is_WA_test) std::abort();
+        fail();
+    }
     if(in.size() == 1)
     {
         int cnt_book = books.count();
@@ -214,7 +218,11 @@ void Book_show(const std::vector<std::string>& in)
     if(in_type == 0)//ISBN
     {
         std::string ISBN = in[1].substr(6);
-        if(ISBN.empty()||!valid_ISBN(ISBN)) fail();
+        if(ISBN.empty()||!valid_ISBN(ISBN))
+        {
+            if(is_WA_test) std::abort();
+            fail();
+        }
         Bookinfo cur;
         if(books.find_using_ISBN(ISBN.c_str(), cur)==0)
         {
@@ -226,7 +234,11 @@ void Book_show(const std::vector<std::string>& in)
     if(in_type == 1)
     {
         std::string name = in[1].substr(6);
-        if(name.empty() || !valid_bookname_author_keyword(name)) fail();
+        if(name.empty() || !valid_bookname_author_keyword(name))
+        {
+            if(is_WA_test) std::abort();
+            fail();
+        }
         std::vector<Stringc<20>> ISBN;
         books.query_using_name(Stringc<60>(name.c_str()), ISBN);
         if(ISBN.empty())
@@ -245,7 +257,11 @@ void Book_show(const std::vector<std::string>& in)
     if(in_type == 2)
     {
         std::string author = in[1].substr(8);
-        if(author.empty() || !valid_bookname_author_keyword(author)) fail();
+        if(author.empty() || !valid_bookname_author_keyword(author))
+        {
+            if(is_WA_test) std::abort();
+            fail();
+        }
         std::vector<Stringc<20>> ISBN;
         books.query_using_author(Stringc<60>(author.c_str()), ISBN);
         if(ISBN.empty())
@@ -264,8 +280,16 @@ void Book_show(const std::vector<std::string>& in)
     if(in_type == 3)
     {
         std::string keyword = in[1].substr(9);
-        if(keyword.empty() || !valid_bookname_author_keyword(keyword)) fail();
-        if(keyword.find('|') != std::string::npos) fail();
+        if(keyword.empty() || !valid_bookname_author_keyword(keyword))
+        {
+            if(is_WA_test) std::abort();
+            fail();
+        }
+        if(keyword.find('|') != std::string::npos)
+        {
+            if(is_WA_test) std::abort();
+            fail();
+        }
         std::vector<Stringc<20>> ISBN;
         books.query_using_keyword(Stringc<60>{keyword.c_str()}, ISBN);
         if(ISBN.empty())
@@ -281,6 +305,7 @@ void Book_show(const std::vector<std::string>& in)
         }
         return;
     }
+    if(is_WA_test) std::abort();
     fail();
 }
 
