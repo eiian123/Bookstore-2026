@@ -23,7 +23,7 @@ bool deal_with_tokens(const std::string& input, std::vector<std::string>& tokens
         if(i >= len) break;
         std::string cur;
         bool is_quote = 0;
-        bool allow_quote = !tokens.empty() && (tokens[0] == "show" || tokens[0] == "modify");
+        bool allow_quote = !tokens.empty() && (tokens[0] == "show" || tokens[0] == "modify");// show nothing
         if(allow_quote)
         {
             for(int j = 0; j <= 2; j++)
@@ -88,7 +88,7 @@ bool deal_op(const std::vector<std::string>& tokens)
 {
     int privilege = required_privilege(tokens);
     if(stack.top_privilege() < privilege) fail();
-    if(tokens[0] == "quit" || tokens[0] == "exit" || tokens[0] == "EOF")
+    if(tokens[0] == "quit" || tokens[0] == "exit")
     {
         if(tokens.size() == 1) return 0;
         fail();
@@ -171,12 +171,12 @@ bool deal_op(const std::vector<std::string>& tokens)
     }
     if(tokens[0] == "report")
     {
-
+        if(tokens.size() != 2 || (tokens[1] != "finance" && tokens[1] != "employee")) fail();
         return 1;
     }
     if(tokens[0] == "log")
     {
-
+        if(tokens.size() != 1) fail();
         return 1;
     }
     fail();
