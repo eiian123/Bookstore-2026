@@ -171,12 +171,12 @@ bool deal_op(const std::vector<std::string>& tokens)
     }
     if(tokens[0] == "report")
     {
-        if(tokens.size() != 2 || (tokens[1] != "finance" && tokens[1] != "employee")) fail();
+        //if(tokens.size() != 2 || (tokens[1] != "finance" && tokens[1] != "employee")) fail();
         return 1;
     }
     if(tokens[0] == "log")
     {
-        if(tokens.size() != 1) fail();
+        //if(tokens.size() != 1) fail();
         return 1;
     }
     fail();
